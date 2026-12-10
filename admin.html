@@ -507,7 +507,12 @@
           </div>
 
           <div class="field">
-            <label for="shortenerUrlInput">Shortener URL</label>
+            <label for="urlkingApiKeyInput">URLKing API Secret (Recommended)</label>
+            <input type="text" id="urlkingApiKeyInput" placeholder="Paste Personal Authentication Secret" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="shortenerUrlInput">Fallback Static Shortener URL (Optional)</label>
             <input type="url" id="shortenerUrlInput" placeholder="https://..." />
           </div>
 
@@ -527,11 +532,7 @@
             <input type="url" id="supportUrlInput" placeholder="https://t.me/yourchannel" />
           </div>
 
-          <div class="row-actions" style="justify-content:space-between;margin-top:16px;">
-            <label class="check-inline" style="text-transform:none;letter-spacing:0;margin:0;">
-              <input type="checkbox" id="requireReferrerCheck" />
-              Strict Referrer Check
-            </label>
+          <div class="row-actions" style="justify-content:flex-end;margin-top:16px;">
             <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
           </div>
         </div>
@@ -599,11 +600,11 @@
       callbackUrlText: document.getElementById("callbackUrlText"),
       copyCallbackBtn: document.getElementById("copyCallbackBtn"),
       rotateCallbackBtn: document.getElementById("rotateCallbackBtn"),
+      urlkingApiKeyInput: document.getElementById("urlkingApiKeyInput"),
       shortenerUrlInput: document.getElementById("shortenerUrlInput"),
       minWaitInput: document.getElementById("minWaitInput"),
       siteTitleInput: document.getElementById("siteTitleInput"),
       supportUrlInput: document.getElementById("supportUrlInput"),
-      requireReferrerCheck: document.getElementById("requireReferrerCheck"),
       saveSettingsBtn: document.getElementById("saveSettingsBtn"),
       autoRefreshCheck: document.getElementById("autoRefreshCheck"),
       clearLogsBtn: document.getElementById("clearLogsBtn"),
@@ -692,9 +693,18 @@
           els.statAvgTime.textContent = "—";
         }
 
-        const hasShortener = Boolean(data.settings?.shortenerUrl);
-        els.statShortener.textContent = hasShortener ? "Active" : "Not Set";
-        els.statShortener.style.color = hasShortener ? "#059669" : "#ef4444";
+        const hasUrlKing = Boolean(data.settings?.urlkingApiKey);
+        const hasStatic = Boolean(data.settings?.shortenerUrl);
+        if (hasUrlKing) {
+          els.statShortener.textContent = "URLKing API";
+          els.statShortener.style.color = "#059669";
+        } else if (hasStatic) {
+          els.statShortener.textContent = "Static Link";
+          els.statShortener.style.color = "#0891b2";
+        } else {
+          els.statShortener.textContent = "Not Set";
+          els.statShortener.style.color = "#ef4444";
+        }
 
         els.stockPreviewCount.textContent = data.stockCount;
         els.stockPreviewBox.textContent = data.stockPreview.length > 0
@@ -702,11 +712,11 @@
           : "No keys in stock.";
 
         if (!silent) {
+          els.urlkingApiKeyInput.value = data.settings.urlkingApiKey || "";
           els.shortenerUrlInput.value = data.settings.shortenerUrl || "";
           els.minWaitInput.value = data.settings.minWaitSeconds || 8;
           els.siteTitleInput.value = data.settings.siteTitle || "JAAT OP KEY SYSTEM";
           els.supportUrlInput.value = data.settings.supportUrl || "";
-          els.requireReferrerCheck.checked = Boolean(data.settings.requireReferrer);
         }
         updateCallbackDisplay(data.settings.callbackCode || "");
 
@@ -807,11 +817,11 @@
         await apiFetch("/api/admin/settings", {
           method: "POST",
           body: JSON.stringify({
+            urlkingApiKey: els.urlkingApiKeyInput.value.trim(),
             shortenerUrl: els.shortenerUrlInput.value.trim(),
             minWaitSeconds: Number(els.minWaitInput.value) || 8,
             siteTitle: els.siteTitleInput.value.trim(),
             supportUrl: els.supportUrlInput.value.trim(),
-            requireReferrer: els.requireReferrerCheck.checked,
           }),
         });
         showToast("Settings saved!");
