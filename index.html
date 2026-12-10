@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAAT OP KEY SYSTEM — Get Key</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #f4f7ff;
+      --bg-2: #fdf2f8;
+      --bg-3: #ecfeff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #6366f1;
+      --primary-2: #ec4899;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 20px 50px -15px rgba(99, 102, 241, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 15%, rgba(99, 102, 241, 0.16), transparent 40%),
+        radial-gradient(circle at 90% 20%, rgba(236, 72, 153, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.16), transparent 45%),
+        linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    .admin-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .admin-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(99, 102, 241, 0.14);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 26px;
+      padding: 30px 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #6366f1, #ec4899, #06b6d4, #10b981);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .status-badge.ok { background: #ecfdf5; color: #059669; }
+    .status-badge.empty { background: #fef2f2; color: #dc2626; }
+    .status-badge.cyan { background: #ecfeff; color: #0891b2; }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #6366f1 55%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .step {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .step.active {
+      background: linear-gradient(135deg, #eef2ff, #fdf2f8);
+      border-color: #c7d2fe;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.12);
+    }
+
+    .step.done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .step.active .step-num {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+    }
+
+    .step.done .step-num {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .human-box {
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .human-box:hover {
+      border-color: var(--primary);
+      background: #f5f7ff;
+    }
+
+    .human-box.verified {
+      border-style: solid;
+      border-color: var(--success);
+      background: #ecfdf5;
+    }
+
+    .human-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .checkbox-ui {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .human-box.verified .checkbox-ui {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .human-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .human-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 20px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      color: #ffffff;
+      background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(236, 72, 153, 0.32);
+    }
+
+    .btn-success {
+      color: #ffffff;
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-outline {
+      margin-top: 10px;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .key-result {
+      display: none;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #ecfdf5, #ecfeff);
+      border: 1.5px solid #6ee7b7;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .key-result.show { display: block; animation: popIn 0.25s ease; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .key-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #059669;
+      margin-bottom: 10px;
+    }
+
+    .key-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #0f172a;
+      word-break: break-all;
+      margin-bottom: 14px;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .meta-note {
+      font-size: 12px;
+      color: #047857;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .alert {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .alert.show { display: block; }
+    .alert.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .alert.info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="brand-bar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span id="brandName">JAAT OP KEY SYSTEM</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="header">
+        <div class="badge-row">
+          <span id="stockBadge" class="status-badge">Checking stock...</span>
+          <span id="issuedBadge" class="status-badge cyan">Issued: —</span>
+        </div>
+        <h1 id="pageTitle">JAAT OP KEY SYSTEM</h1>
+      </div>
+
+      <div class="steps">
+        <div class="step active" id="step1">
+          <div class="step-num">1</div>
+          <div class="step-label">Verify Human</div>
+        </div>
+        <div class="step" id="step2">
+          <div class="step-num">2</div>
+          <div class="step-label">Shortener</div>
+        </div>
+        <div class="step" id="step3">
+          <div class="step-num">3</div>
+          <div class="step-label">Get Key</div>
+        </div>
+      </div>
+
+      <div id="startView">
+        <div class="human-box" id="humanBox" role="button" tabindex="0">
+          <div class="human-left">
+            <div class="checkbox-ui" id="humanCheck"></div>
+            <div>
+              <div class="human-title" id="humanTitle">Verify You Are Human</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="getKeyBtn" disabled>
+          GET KEY NOW
+        </button>
+      </div>
+
+      <div class="key-result" id="keyResult">
+        <div class="key-label">Your Unique Key Is Ready</div>
+        <div class="key-box" id="keyValue">—</div>
+        <div class="meta-note" id="keyMeta">Shortener completed</div>
+        <button class="btn btn-success" id="copyKeyBtn">Copy Key</button>
+        <button class="btn btn-outline" id="anotherKeyBtn">Get Another Key</button>
+      </div>
+
+      <div class="alert" id="alertBox"></div>
+    </div>
+
+    <div class="footer" id="footerBar" style="display:none;">
+      <a id="supportLink" href="#" target="_blank" rel="noopener">Support</a>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script>
+    const API_BASE = (window.JAAT_CONFIG && window.JAAT_CONFIG.API_BASE_URL || "").replace(/\/+$/, "");
+    const STORAGE_KEY = "jaat_pending_session";
+
+    const els = {
+      brandName: document.getElementById("brandName"),
+      pageTitle: document.getElementById("pageTitle"),
+      stockBadge: document.getElementById("stockBadge"),
+      issuedBadge: document.getElementById("issuedBadge"),
+      supportLink: document.getElementById("supportLink"),
+      step1: document.getElementById("step1"),
+      step2: document.getElementById("step2"),
+      step3: document.getElementById("step3"),
+      startView: document.getElementById("startView"),
+      humanBox: document.getElementById("humanBox"),
+      humanCheck: document.getElementById("humanCheck"),
+      humanTitle: document.getElementById("humanTitle"),
+      humanSub: document.getElementById("humanSub"),
+      getKeyBtn: document.getElementById("getKeyBtn"),
+      keyResult: document.getElementById("keyResult"),
+      keyValue: document.getElementById("keyValue"),
+      keyMeta: document.getElementById("keyMeta"),
+      copyKeyBtn: document.getElementById("copyKeyBtn"),
+      anotherKeyBtn: document.getElementById("anotherKeyBtn"),
+      alertBox: document.getElementById("alertBox"),
+    };
+
+    let clientProof = "";
+    let publicConfig = null;
+
+    function showAlert(msg, type = "error") {
+      els.alertBox.textContent = msg;
+      els.alertBox.className = `alert show ${type}`;
+    }
+
+    function clearAlert() {
+      els.alertBox.className = "alert";
+      els.alertBox.textContent = "";
+    }
+
+    async function computeClientProof() {
+      const seed = `${navigator.userAgent}|${screen.width}x${screen.height}|${Date.now()}|${Math.random()}`;
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+    }
+
+    async function loadPublicConfig() {
+      if (!API_BASE || API_BASE.includes("YOUR-SUBDOMAIN")) {
+        showAlert("Set your Worker URL inside config.js first.", "info");
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/public/config`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Failed to load config");
+        publicConfig = data;
+        els.brandName.textContent = data.siteTitle;
+        els.pageTitle.textContent = data.siteTitle;
+        document.title = `${data.siteTitle} — Get Key`;
+
+        if (data.stockCount > 0) {
+          els.stockBadge.textContent = `In Stock: ${data.stockCount}`;
+          els.stockBadge.className = "status-badge ok";
+        } else {
+          els.stockBadge.textContent = "Out of Stock";
+          els.stockBadge.className = "status-badge empty";
+        }
+        els.issuedBadge.textContent = `Issued: ${data.totalIssued}`;
+
+        if (data.supportUrl) {
+          els.supportLink.href = data.supportUrl;
+          document.getElementById("footerBar").style.display = "flex";
+        }
+      } catch (err) {
+        showAlert(err.message || "Could not reach Worker API.", "error");
+      }
+    }
+
+    els.humanBox.addEventListener("click", async () => {
+      if (clientProof) return;
+      els.humanTitle.textContent = "Verifying browser...";
+      clientProof = await computeClientProof();
+      els.humanBox.classList.add("verified");
+      els.humanCheck.textContent = "✓";
+      els.humanTitle.textContent = "Verified";
+      els.step1.className = "step done";
+      els.step2.className = "step active";
+      els.getKeyBtn.disabled = false;
+      clearAlert();
+    });
+
+    els.getKeyBtn.addEventListener("click", async () => {
+      clearAlert();
+      if (!clientProof) return;
+      if (publicConfig && publicConfig.stockCount === 0) {
+        showAlert("Key stock is empty right now. Please try again later.", "error");
+        return;
+      }
+      els.getKeyBtn.disabled = true;
+      els.getKeyBtn.textContent = "Creating secure session...";
+
+      try {
+        const callbackBase = window.location.origin + window.location.pathname;
+        const res = await fetch(`${API_BASE}/api/session/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ callbackBase, clientProof }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Unable to start session");
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          sessionId: data.sessionId,
+          startedAt: data.startedAt,
+          sig: data.sig,
+        }));
+
+        window.location.href = data.redirectUrl;
+      } catch (err) {
+        showAlert(err.message, "error");
+        els.getKeyBtn.disabled = false;
+        els.getKeyBtn.textContent = "GET KEY NOW";
+      }
+    });
+
+    async function tryCompleteClaim() {
+      const params = new URLSearchParams(window.location.search);
+      const cb = params.get("cb") || "";
+      const urlSid = params.get("sid");
+      const urlTs = params.get("ts");
+      const urlSig = params.get("sig");
+
+      if (!cb) return;
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      let pending = null;
+      try {
+        pending = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      } catch {
+        pending = null;
+      }
+
+      const sessionId = urlSid || pending?.sessionId;
+      const startedAt = urlTs ? Number(urlTs) : pending?.startedAt;
+      const sig = urlSig || pending?.sig;
+
+      if (!sessionId || !startedAt || !sig) {
+        showAlert("No active verification session found. Please start from Step 1.", "error");
+        return;
+      }
+
+      els.startView.style.display = "none";
+      els.step1.className = "step done";
+      els.step2.className = "step done";
+      els.step3.className = "step active";
+      showAlert("Verifying shortener completion & issuing your unique key...", "info");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/session/complete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cb,
+            sessionId,
+            startedAt,
+            sig,
+            referrer: document.referrer || "",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Verification failed");
+        }
+
+        localStorage.removeItem(STORAGE_KEY);
+
+        clearAlert();
+        els.step3.className = "step done";
+        els.keyValue.textContent = data.key;
+        const sec = (data.durationMs / 1000).toFixed(1);
+        els.keyMeta.textContent = `Completed in ${sec}s · Remaining Stock: ${data.remainingStock}`;
+        els.keyResult.classList.add("show");
+        loadPublicConfig();
+      } catch (err) {
+        els.startView.style.display = "block";
+        showAlert(err.message, "error");
+      }
+    }
+
+    els.copyKeyBtn.addEventListener("click", async () => {
+      const keyText = els.keyValue.textContent;
+      await navigator.clipboard.writeText(keyText);
+      els.copyKeyBtn.textContent = "Copied!";
+      setTimeout(() => { els.copyKeyBtn.textContent = "Copy Key"; }, 1800);
+    });
+
+    els.anotherKeyBtn.addEventListener("click", () => {
+      window.location.href = window.location.pathname;
+    });
+
+    loadPublicConfig().then(tryCompleteClaim);
+  </script>
+</body>
+</html>
