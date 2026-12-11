@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <style>
     :root {
       --bg-1: #f4f7ff;
@@ -433,13 +434,8 @@
       </div>
 
       <div id="startView">
-        <div class="human-box" id="humanBox" role="button" tabindex="0">
-          <div class="human-left">
-            <div class="checkbox-ui" id="humanCheck"></div>
-            <div>
-              <div class="human-title" id="humanTitle">Verify You Are Human</div>
-            </div>
-          </div>
+        <div style="display:flex;justify-content:center;margin-bottom:18px;min-height:66px;align-items:center;background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:10px;">
+          <div id="turnstileWidget"></div>
         </div>
 
         <button class="btn btn-primary" id="getKeyBtn" disabled>
@@ -466,6 +462,7 @@
   <script src="./config.js"></script>
   <script>
     const API_BASE = (window.JAAT_CONFIG && window.JAAT_CONFIG.API_BASE_URL || "").replace(/\/+$/, "");
+    const TURNSTILE_SITE_KEY = (window.JAAT_CONFIG && window.JAAT_CONFIG.TURNSTILE_SITE_KEY || "").trim();
     const STORAGE_KEY = "jaat_pending_session";
 
     const els = {
@@ -478,10 +475,6 @@
       step2: document.getElementById("step2"),
       step3: document.getElementById("step3"),
       startView: document.getElementById("startView"),
-      humanBox: document.getElementById("humanBox"),
-      humanCheck: document.getElementById("humanCheck"),
-      humanTitle: document.getElementById("humanTitle"),
-      humanSub: document.getElementById("humanSub"),
       getKeyBtn: document.getElementById("getKeyBtn"),
       keyResult: document.getElementById("keyResult"),
       keyValue: document.getElementById("keyValue"),
@@ -491,7 +484,8 @@
       alertBox: document.getElementById("alertBox"),
     };
 
-    let clientProof = "";
+    let turnstileToken = "";
+    let turnstileWidgetId = null;
     let publicConfig = null;
 
     function showAlert(msg, type = "error") {
@@ -504,10 +498,35 @@
       els.alertBox.textContent = "";
     }
 
-    async function computeClientProof() {
-      const seed = `${navigator.userAgent}|${screen.width}x${screen.height}|${Date.now()}|${Math.random()}`;
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+    function initTurnstile() {
+      if (!TURNSTILE_SITE_KEY) return;
+      if (window.turnstile && typeof window.turnstile.render === "function") {
+        if (turnstileWidgetId !== null) return;
+        turnstileWidgetId = window.turnstile.render("#turnstileWidget", {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "light",
+          callback: (token) => {
+            turnstileToken = token;
+            els.step1.className = "step done";
+            els.step2.className = "step active";
+            els.getKeyBtn.disabled = false;
+            clearAlert();
+          },
+          "expired-callback": () => {
+            turnstileToken = "";
+            els.step1.className = "step active";
+            els.step2.className = "step";
+            els.getKeyBtn.disabled = true;
+          },
+          "error-callback": () => {
+            turnstileToken = "";
+            els.getKeyBtn.disabled = true;
+            showAlert("Cloudflare verification failed. Please refresh and try again.", "error");
+          },
+        });
+      } else {
+        setTimeout(initTurnstile, 250);
+      }
     }
 
     async function loadPublicConfig() {
@@ -542,22 +561,12 @@
       }
     }
 
-    els.humanBox.addEventListener("click", async () => {
-      if (clientProof) return;
-      els.humanTitle.textContent = "Verifying browser...";
-      clientProof = await computeClientProof();
-      els.humanBox.classList.add("verified");
-      els.humanCheck.textContent = "✓";
-      els.humanTitle.textContent = "Verified";
-      els.step1.className = "step done";
-      els.step2.className = "step active";
-      els.getKeyBtn.disabled = false;
-      clearAlert();
-    });
-
     els.getKeyBtn.addEventListener("click", async () => {
       clearAlert();
-      if (!clientProof) return;
+      if (!turnstileToken) {
+        showAlert("Complete the security check first.", "error");
+        return;
+      }
       if (publicConfig && publicConfig.stockCount === 0) {
         showAlert("Key stock is empty right now. Please try again later.", "error");
         return;
@@ -570,7 +579,7 @@
         const res = await fetch(`${API_BASE}/api/session/start`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ callbackBase, clientProof }),
+          body: JSON.stringify({ callbackBase, turnstileToken }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
@@ -586,7 +595,11 @@
         window.location.href = data.redirectUrl;
       } catch (err) {
         showAlert(err.message, "error");
-        els.getKeyBtn.disabled = false;
+        turnstileToken = "";
+        if (window.turnstile && turnstileWidgetId !== null) {
+          window.turnstile.reset(turnstileWidgetId);
+        }
+        els.getKeyBtn.disabled = true;
         els.getKeyBtn.textContent = "GET KEY NOW";
       }
     });
@@ -666,6 +679,7 @@
       window.location.href = window.location.pathname;
     });
 
+    initTurnstile();
     loadPublicConfig().then(tryCompleteClaim);
   </script>
 </body>
